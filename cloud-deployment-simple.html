@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud Deployment System</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container { max-width: 1100px; margin: 0 auto; }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+        
+        h1 { 
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .subtitle { 
+            font-size: 1rem;
+            opacity: 0.95;
+            font-weight: 300;
+        }
+        
+        .section {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        h2 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #333;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .form-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+            color: #555;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 8px rgba(102, 126, 234, 0.3);
+            background: #f8f9ff;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+        
+        button:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        button.danger { 
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        button.success { 
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+        }
+        
+        .status-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+        
+        .status-label { 
+            font-size: 0.85rem;
+            opacity: 0.9;
+            font-weight: 500;
+        }
+        
+        .status-value { 
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-top: 8px;
+        }
+        
+        .list-container {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            max-height: 350px;
+            overflow-y: auto;
+            background: #f9f9f9;
+        }
+        
+        .list-item {
+            padding: 15px;
+            border-bottom: 1px solid #efefef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            margin: 1px;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+        
+        .list-item:hover {
+            background: #f5f5ff;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+        
+        .list-item:last-child { border-bottom: none; }
+        .list-item strong { 
+            color: #333;
+            font-size: 0.95rem;
+        }
+        .list-item span { 
+            font-size: 0.8rem;
+            color: #888;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .status-active { 
+            background: #d5f4e6;
+            color: #27ae60;
+        }
+        
+        .status-deploying { 
+            background: #fef5e7;
+            color: #f39c12;
+        }
+        
+        .status-running { 
+            background: #d5f4e6;
+            color: #27ae60;
+        }
+        
+        .console-box {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border: 1px solid #333;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+            max-height: 250px;
+            overflow-y: auto;
+            line-height: 1.6;
+        }
+        
+        .console-line { 
+            margin-bottom: 5px;
+        }
+        
+        .console-success { color: #4ec9b0; }
+        .console-error { color: #f48771; }
+        .console-info { color: #569cd6; }
+        .console-warning { color: #dcdcaa; }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 18px;
+            border-radius: 8px;
+            border-left: 5px solid #667eea;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            max-width: 320px;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .notification.success { border-left-color: #4ec9b0; }
+        .notification.error { border-left-color: #f48771; }
+        .notification.info { border-left-color: #569cd6; }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.3s ease;
+        }
+        
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .modal-header {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .modal-body {
+            margin-bottom: 20px;
+        }
+        
+        .delete-item {
+            background: #f9f9f9;
+            padding: 12px;
+            margin-bottom: 8px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .delete-item:hover {
+            background: #fff;
+            border-color: #667eea;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+        }
+        
+        .delete-item.selected {
+            background: #f0f4ff;
+            border-color: #667eea;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+        
+        .delete-item-info {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+        
+        .delete-item-detail {
+            font-size: 0.85rem;
+            color: #666;
+        }
+        
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        
+        .btn-cancel {
+            background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-cancel:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-delete-confirm {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-delete-confirm:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(245, 87, 108, 0.4);
+        }
+        
+        .btn-delete-confirm:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .warning-text {
+            background: #fff3cd;
+            border-left: 4px solid #f39c12;
+            padding: 10px 12px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            color: #856404;
+        }
+        
+        @media (max-width: 768px) {
+            header {
+                padding: 20px;
+            }
+            
+            h1 { font-size: 1.5rem; }
+            
+            .form-group {
+                grid-template-columns: 1fr;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+            
+            .modal-content {
+                width: 95%;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div id="notificationContainer"></div>
+
+<!-- Delete Modal -->
+<div id="deleteModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">🗑️ Delete Item</div>
+        <div class="modal-body">
+            <div class="warning-text">⚠️ This action cannot be undone</div>
+            <div id="deleteList"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+            <button class="btn-delete-confirm" id="confirmDeleteBtn" onclick="confirmDelete()" disabled>Delete Selected</button>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <header>
+        <h1>☁️ Cloud Deployment System</h1>
+        <p class="subtitle">Simple Server & Deployment Management</p>
+    </header>
+
+    <!-- Deployment Form -->
+    <div class="section">
+        <h2>📋 Create Deployment</h2>
+        <form id="deploymentForm" onsubmit="handleDeploymentForm(event)">
+            <div class="form-group">
+                <div>
+                    <label>Deployment Name</label>
+                    <input type="text" id="depName" placeholder="MyApp-v1" required>
+                </div>
+                <div>
+                    <label>Version</label>
+                    <input type="text" id="depVersion" placeholder="1.0.0" required>
+                </div>
+                <div>
+                    <label>Replicas</label>
+                    <input type="number" id="depReplicas" min="1" max="10" value="3" required>
+                </div>
+                <div>
+                    <label>Environment</label>
+                    <select id="depEnvironment" required>
+                        <option value="">Select</option>
+                        <option>Development</option>
+                        <option>Production</option>
+                    </select>
+                </div>
+            </div>
+            <div class="button-group">
+                <button type="submit">Deploy</button>
+                <button type="reset">Clear</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Server Form -->
+    <div class="section">
+        <h2>🖥️ Register Server</h2>
+        <form id="serverForm" onsubmit="handleServerForm(event)">
+            <div class="form-group">
+                <div>
+                    <label>Server Name</label>
+                    <input type="text" id="srvName" placeholder="server-1" required>
+                </div>
+                <div>
+                    <label>IP Address</label>
+                    <input type="text" id="srvIP" placeholder="192.168.1.10" required>
+                </div>
+                <div>
+                    <label>OS</label>
+                    <select id="srvOS" required>
+                        <option value="">Select</option>
+                        <option>Linux</option>
+                        <option>Windows</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Region</label>
+                    <select id="srvRegion" required>
+                        <option value="">Select</option>
+                        <option>us-east-1</option>
+                        <option>eu-west-1</option>
+                    </select>
+                </div>
+            </div>
+            <div class="button-group">
+                <button type="submit">Register</button>
+                <button type="reset">Clear</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Status Overview -->
+    <div class="section">
+        <h2>📊 Status</h2>
+        <div class="status-grid">
+            <div class="status-card">
+                <div class="status-label">Deployments</div>
+                <div class="status-value" id="statusDeploymentCount">0</div>
+            </div>
+            <div class="status-card">
+                <div class="status-label">Active</div>
+                <div class="status-value" id="statusActiveCount">0</div>
+            </div>
+            <div class="status-card">
+                <div class="status-label">Servers</div>
+                <div class="status-value" id="statusServerCount">0</div>
+            </div>
+            <div class="status-card">
+                <div class="status-label">Healthy</div>
+                <div class="status-value" id="statusHealthyCount">0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Control Buttons -->
+    <div class="section">
+        <h2>⚙️ Controls</h2>
+        <div class="button-group">
+            <button onclick="validateDeployment()">Validate</button>
+            <button onclick="deleteDeployment()" class="danger">Delete</button>
+            <button onclick="clearAllData()" class="danger">Clear All</button>
+            <button onclick="exportData()">Export</button>
+        </div>
+    </div>
+
+    <!-- Deployments List -->
+    <div class="section">
+        <h2>📦 Deployments</h2>
+        <div id="deploymentsList" class="list-container">
+            <div style="padding: 12px; color: #999;">No deployments yet</div>
+        </div>
+    </div>
+
+    <!-- Servers List -->
+    <div class="section">
+        <h2>🖥️ Servers</h2>
+        <div id="serversList" class="list-container">
+            <div style="padding: 12px; color: #999;">No servers yet</div>
+        </div>
+    </div>
+
+    <!-- Console Log -->
+    <div class="section">
+        <h2>📝 Logs</h2>
+        <div style="margin-bottom: 10px;">
+            <button onclick="clearConsole()">Clear Logs</button>
+        </div>
+        <div id="consoleOutput" class="console-box"></div>
+    </div>
+</div>
+
+<script src="deployment-manager-simple.js"></script>
+</body>
+</html>
